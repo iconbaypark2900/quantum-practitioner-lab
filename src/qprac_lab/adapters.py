@@ -13,24 +13,18 @@ was designed to handle, applied to quantum circuit execution.
 """
 from __future__ import annotations
 
+import resource
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
-from qprac_lab.backends.qiskit_adapter import QiskitBackendAdapter, QiskitNotInstalledError
-from qprac_lab.backends.pennylane_adapter import PennyLaneBackendAdapter, PennyLaneNotInstalledError
-from qprac_lab.backends.noise import noise_spec, NOISE_PRESETS
+from qprac_lab.backends.noise import NOISE_PRESETS
+from qprac_lab.backends.pennylane_adapter import PennyLaneBackendAdapter
+from qprac_lab.backends.qiskit_adapter import QiskitBackendAdapter
 from qprac_lab.benchmarks.runner import run_and_time
 from qprac_lab.perf import (
-    AdapterCache,
     BudgetState,
-    CallMetrics,
-    PerformanceReport,
-    clear_adapter_caches,
-    enforce_timeout,
     get_adapter_cache,
-    get_performance_tracker,
-    reset_performance_tracker,
     track_performance,
 )
 
@@ -210,7 +204,7 @@ class ManagedQiskitAdapter:
     def _memory_mb() -> float:
         try:
             return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
-        except Exception:
+        except (OSError, ValueError):
             return 0.0
 
 
@@ -315,7 +309,7 @@ class ManagedPennyLaneAdapter:
     def _memory_mb() -> float:
         try:
             return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
-        except Exception:
+        except (OSError, ValueError):
             return 0.0
 
 
@@ -379,7 +373,7 @@ class ManagedBenchmarkRunner:
     def _memory_mb() -> float:
         try:
             return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
-        except Exception:
+        except (OSError, ValueError):
             return 0.0
 
 
