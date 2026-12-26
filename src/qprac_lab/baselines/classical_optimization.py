@@ -106,7 +106,7 @@ def simulated_annealing_portfolio(
     Algorithm type:
     - Classical stochastic local search / simulated annealing.
     """
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 - seeded for reproducibility, not a security use
     n = len(expected_returns)
     current = np.zeros(n, dtype=int)
     selected = rng.sample(range(n), budget)

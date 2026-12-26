@@ -248,6 +248,6 @@ def test_identifier_coverage_does_not_regress():
         f"{len(resolvable)} of {len(entries)} papers carry a DOI, arXiv id or URL, "
         f"below the floor of {IDENTIFIER_COVERAGE_FLOOR}."
     )
-    assert IDENTIFIER_COVERAGE_FLOOR <= len(entries), (
+    assert len(entries) >= IDENTIFIER_COVERAGE_FLOOR, (
         "the floor exceeds the number of registered papers, so it can never be met"
     )

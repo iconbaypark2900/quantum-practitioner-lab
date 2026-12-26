@@ -61,8 +61,11 @@ def test_hamiltonian_conversion_preserves_the_spectrum():
 
 @needs_pennylane
 def test_conversion_gets_qubit_ordering_right():
-    """A flipped mapping has an identical spectrum -- only an asymmetric operator
-    catches it, which is why this test exists separately from the one above."""
+    """Only an asymmetric operator catches a flipped mapping.
+
+    A flipped mapping has an identical spectrum, which is why this test exists
+    separately from the one above.
+    """
     pytest.importorskip("qiskit")
     import pennylane as qml
     from qiskit.quantum_info import SparsePauliOp, Statevector

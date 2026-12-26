@@ -26,7 +26,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "pytest>=8.0",
-  "ruff>=0.6",
+  # A compatible-release pin (PEP 440): bug fixes arrive, but a new minor
+  # release, which may add or change rules, is taken on purpose.
+  "ruff~=0.17.8",
   "mypy>=1.10",
   # tomllib is stdlib from 3.11; the project supports 3.10, where tests need this.
   "tomli>=2.0; python_version < '3.11'"
@@ -68,10 +70,30 @@ line-length = 100
 target-version = "py310"
 
 [tool.ruff.lint]
-# Selected explicitly: the default rule set changes between ruff releases, and
-# `ruff>=0.6` is an open range, so relying on the default made CI fail on an
-# upgrade that touched no project code.
-select = ["E", "F", "I", "W", "B"]
+# Each family enforces a written standard; docs/STANDARDS.md gives the sources.
+#   E, W   pycodestyle   PEP 8 layout
+#   F      pyflakes      undefined and unused names
+#   I      isort         PEP 8 import order
+#   N      pep8-naming   PEP 8 names
+#   D      pydocstyle    PEP 257 docstrings, sections in the Google layout
+#   UP     pyupgrade     syntax of the oldest supported Python (3.10)
+#   B      bugbear       likely bugs
+#   C4     comprehensions
+#   SIM    simpler control flow
+#   S      bandit        security checks
+# Selected explicitly: the default rule set changes between ruff releases, so
+# relying on the default made CI fail on an upgrade that touched no project code.
+select = ["E", "F", "I", "W", "B", "N", "D", "UP", "C4", "SIM", "S"]
+# D1 asks for a docstring on every public name. 82 places in src have none, so
+# it is not enforced yet. The docstrings that exist are checked.
+ignore = ["D1"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# pytest's own idiom is the bare assert.
+"tests/**" = ["S101"]
 
 [project.scripts]
 qprac-lab = "qprac_lab.cli:main"

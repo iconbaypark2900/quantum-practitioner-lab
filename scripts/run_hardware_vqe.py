@@ -70,7 +70,7 @@ OUTPUT = Path("results/hardware_vqe_h2.json")
 DRY_RUN_OUTPUT = Path("results/hardware_vqe_h2.dryrun.json")
 
 
-class MissingCredentials(RuntimeError):
+class MissingCredentialsError(RuntimeError):
     """Raised with an actionable message rather than a stack trace."""
 
 
@@ -79,7 +79,7 @@ def _load_service():
     try:
         from qiskit_ibm_runtime import QiskitRuntimeService
     except ImportError as error:  # pragma: no cover - optional extra
-        raise MissingCredentials(
+        raise MissingCredentialsError(
             "qiskit-ibm-runtime is not installed. It is deliberately not a core "
             'dependency (DECISIONS.md #7); install it for this run with:\n'
             '    pip install -e ".[qiskit,hardware]"'
@@ -87,7 +87,7 @@ def _load_service():
 
     token = os.environ.get("QISKIT_IBM_TOKEN")
     if not token:
-        raise MissingCredentials(
+        raise MissingCredentialsError(
             "QISKIT_IBM_TOKEN is not set. Export it for this shell only:\n"
             "    export QISKIT_IBM_TOKEN=...\n"
             "Do not write it into a file inside this repository."
@@ -119,8 +119,10 @@ def backend_metadata(backend) -> dict:
                 "t1_us": properties.t1(qubit) * 1e6,
                 "t2_us": properties.t2(qubit) * 1e6,
             }
-        except Exception:  # pragma: no cover
-            pass
+        except Exception as error:  # pragma: no cover - depends on the backend
+            # Calibration data is optional metadata. Record that it is missing
+            # rather than leaving the qubit out without a trace.
+            errors[f"q{qubit}"] = {"unavailable": f"{type(error).__name__}: {error}"}
     meta["qubit_properties"] = errors
     return meta
 
@@ -270,5 +272,5 @@ def main(argv: list[str] | None = None) -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except MissingCredentials as error:
+    except MissingCredentialsError as error:
         raise SystemExit(f"error: {error}") from None

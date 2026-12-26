@@ -45,7 +45,7 @@ def config_path(name: str) -> Path:
     return CONFIG_DIR / f"{name}.yaml"
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def load_config(name: str) -> dict[str, Any]:
     """Load and cache one config file."""
     path = config_path(name)

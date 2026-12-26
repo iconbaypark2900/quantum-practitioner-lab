@@ -126,8 +126,10 @@ def test_quantum_kernel_matrix_is_a_valid_kernel(kernel_result):
 
 
 def test_quantum_kernel_evaluation_is_repeated_not_a_single_split(kernel_result):
-    """A single split on data this small is uninformative; the report must say how
-    many evaluations back its numbers."""
+    """The report must say how many evaluations back its numbers.
+
+    A single split on data this small is uninformative.
+    """
     assert kernel_result.evaluation["n_evaluations"] == 3
     assert kernel_result.quantum_kernel_metrics["n_evaluations"] == 3
     assert kernel_result.quantum_kernel_metrics["roc_auc_std"] is not None
