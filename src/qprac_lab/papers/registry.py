@@ -59,7 +59,7 @@ def resolve(paper: dict[str, Any]) -> str | None:
 
 
 def citation(paper: dict[str, Any]) -> str:
-    """One-line human citation: ``Authors, "Title", Year. Venue.``"""
+    """Return a one-line human citation: ``Authors, "Title", Year. Venue.``."""
     parts = [f'{paper["authors"]}, "{paper["title"]}", {paper["year"]}.']
     if venue := paper.get("venue"):
         parts.append(f"{venue}.")

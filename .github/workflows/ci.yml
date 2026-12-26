@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+# The token every job gets can read the repository and nothing else.
+permissions:
+  contents: read
+
 jobs:
   # The package must stay importable and testable without the optional quantum
   # stack, so this job deliberately installs only the core dependencies. The

@@ -1,6 +1,8 @@
-"""The QUBO -> Ising mapping is the correctness-critical step of every quantum
-optimisation tutorial: get it wrong and QAOA cheerfully minimises the wrong
-Hamiltonian, producing a well-formed answer to a different problem.
+"""Tests for the QUBO -> Ising mapping.
+
+The mapping is the correctness-critical step of every quantum optimisation
+tutorial: get it wrong and QAOA cheerfully minimises the wrong Hamiltonian,
+producing a well-formed answer to a different problem.
 """
 
 import numpy as np

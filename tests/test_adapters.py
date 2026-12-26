@@ -10,16 +10,16 @@ Verifies:
 import pytest
 
 from qprac_lab.adapters import (
-    ManagedQiskitAdapter,
-    ManagedPennyLaneAdapter,
     ManagedBenchmarkRunner,
-    ManagedNoiseModel,
+    ManagedPennyLaneAdapter,
+    ManagedQiskitAdapter,
     TopNGateExhaustedError,
-    create_managed_qiskit,
-    create_managed_pennylane,
     create_managed_benchmark_runner,
     create_managed_noise_model,
+    create_managed_pennylane,
+    create_managed_qiskit,
 )
+from qprac_lab.backends.qiskit_adapter import qiskit_available as _qiskit_available
 from qprac_lab.perf import (
     AdapterCache,
     BudgetState,
@@ -29,7 +29,6 @@ from qprac_lab.perf import (
     get_performance_tracker,
     reset_performance_tracker,
 )
-from qprac_lab.backends.qiskit_adapter import qiskit_available as _qiskit_available
 
 QISKIT_INSTALLED = _qiskit_available()
 
@@ -220,7 +219,7 @@ class TestManagedBenchmarkRunner:
         # Mock fn to avoid actual quantum execution
         def fake_fn():
             return type("Result", (), {"__dict__": {"algorithm": "test"}})()
-        
+
         runner.run_and_time("test", fake_fn)
         runner.run_and_time("test", fake_fn)
         with pytest.raises(TopNGateExhaustedError):
@@ -255,6 +254,22 @@ class TestClearAdapterCaches:
         cache1 = get_adapter_cache("test1")
         cache2 = get_adapter_cache("test2")
         cache1.put("v", key="k")
+        cache2.put("w", key="k")
         clear_adapter_caches()
-        cache3 = get_adapter_cache("test1")
-        assert cache3.get(key="k") is None
+        assert get_adapter_cache("test1").get(key="k") is None
+        assert get_adapter_cache("test2").get(key="k") is None
+
+
+class TestMemoryReporting:
+    """Peak memory has to be a real measurement.
+
+    `_memory_mb` once called `resource.getrusage` without importing `resource`.
+    A bare `except Exception` swallowed the NameError, so every report said
+    0.0 MB. These tests fail on that version.
+    """
+
+    @pytest.mark.parametrize(
+        "adapter", [ManagedQiskitAdapter, ManagedPennyLaneAdapter, ManagedBenchmarkRunner]
+    )
+    def test_memory_is_measured(self, adapter):
+        assert adapter._memory_mb() > 0

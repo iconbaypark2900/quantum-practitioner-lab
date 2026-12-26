@@ -216,7 +216,7 @@ def _degree_matched_negatives(positives, compounds, degree, window, seed):
     """One negative per positive, holding the disease fixed and matching degree."""
     ordered = sorted(compounds, key=lambda c: degree[c])
     degrees = [degree[c] for c in ordered]
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 - seeded for reproducibility, not a security use
 
     negatives = []
     for compound, disease in sorted(positives):

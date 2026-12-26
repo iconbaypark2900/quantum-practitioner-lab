@@ -282,7 +282,11 @@ def test_no_downloaded_data_is_tracked_by_git():
     import subprocess
 
     tracked = subprocess.run(
-        ["git", "ls-files"], cwd=PROJECT_ROOT, capture_output=True, text=True, check=True
+        ["git", "ls-files"],  # noqa: S607 - git comes from PATH; the arguments are fixed
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.split()
     offenders = [
         path

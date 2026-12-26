@@ -86,8 +86,7 @@ def test_hartree_fock_error_grows_as_the_bond_stretches():
 
 
 def test_builtin_fallback_refuses_other_geometries():
-    """Without the chemistry stack, silently returning the wrong molecule is worse
-    than failing."""
+    """Without the chemistry stack, fail rather than return the wrong molecule."""
     if nature_available():
         pytest.skip("nature is installed, so arbitrary bond lengths are supported")
     with pytest.raises(ImportError):

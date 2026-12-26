@@ -201,8 +201,11 @@ def test_unknown_initial_state_is_rejected():
 
 
 def test_restarts_are_recorded_and_the_best_is_kept():
-    """A single QAOA run is a draw from a wide distribution, so restarts are the
-    default and the whole spread is reported rather than just the winner."""
+    """Restarts are the default, and the whole spread is reported.
+
+    A single QAOA run is a draw from a wide distribution, so the winner alone
+    says little.
+    """
     result = run_qaoa_portfolio_selection_tutorial(mixer="xy", reps=4, restarts=3, shots=1024)
     assert result.restarts == 3
     assert len(result.restart_objectives) == 3
